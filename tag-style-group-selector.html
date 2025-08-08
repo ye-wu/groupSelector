@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小粽杯分组抽取</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#F59E0B',
+                        dark: '#1F2937',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .animate-float {
+                animation: float 3s ease-in-out infinite;
+            }
+            @keyframes float {
+                0%, 100% { transform: translateY(0); }
+                50% { transform: translateY(-5px); }
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .tag-item {
+                transition: all 0.2s ease;
+            }
+            .tag-item:hover {
+                transform: scale(1.03);
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            }
+            .tag-item.selected {
+                opacity: 0.7;
+                transform: scale(0.98);
+            }
+            .group-header {
+                background: linear-gradient(135deg, var(--tw-gradient-stops));
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen font-sans text-dark relative overflow-x-hidden">
+    <!-- 设置面板 (默认隐藏) -->
+    <div id="settingsPanel" class="fixed top-0 right-0 h-full w-full md:w-96 bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out">
+        <div class="p-6 h-full flex flex-col">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-dark">设置</h2>
+                <button id="closeSettingsBtn" class="text-gray-500 hover:text-dark transition-colors">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto">
+                <p class="text-gray-600 mb-4">请输入每个选手对应的姓名：</p>
+                
+                <form id="nameSettingsForm" class="space-y-4">
+                    <!-- 所有成员按编号顺序排列 -->
+                    <div class="space-y-3">
+                        <div>
+                            <label for="name1" class="block text-sm font-medium text-gray-700 mb-1">排名 1</label>
+                            <input type="text" id="name1" name="name1" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" required>
+                        </div>
+                        <div>
+                            <label for="name2" class="block text-sm font-medium text-gray-700 mb-1">排名 2</label>
+                            <input type="text" id="name2" name="name2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" required>
+                        </div>
+                        <div>
+                            <label for="name3" class="block text-sm font-medium text-gray-700 mb-1">排名 3</label>
+                            <input type="text" id="name3" name="name3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" required>
+                        </div>
+                        <div>
+                            <label for="name4" class="block text-sm font-medium text-gray-700 mb-1">排名 4</label>
+                            <input type="text" id="name4" name="name4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" required>
+                        </div>
+                        <div>
+                            <label for="name5" class="block text-sm font-medium text-gray-700 mb-1">排名 5</label>
+                            <input type="text" id="name5" name="name5" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" required>
+                        </div>
+                        <div>
+                            <label for="name6" class="block text-sm font-medium text-gray-700 mb-1">排名 6</label>
+                            <input type="text" id="name6" name="name6" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" required>
+                        </div>
+                        <div>
+                            <label for="name7" class="block text-sm font-medium text-gray-700 mb-1">排名 7</label>
+                            <input type="text" id="name7" name="name7" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" required>
+                        </div>
+                        <div>
+                            <label for="name8" class="block text-sm font-medium text-gray-700 mb-1">排名 8</label>
+                            <input type="text" id="name8" name="name8" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" required>
+                        </div>
+                        <div>
+                            <label for="name9" class="block text-sm font-medium text-gray-700 mb-1">排名 9</label>
+                            <input type="text" id="name9" name="name9" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="mt-6 pt-4 border-t border-gray-200">
+                <button id="saveSettingsBtn" class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
+                    <i class="fa fa-save mr-2"></i> 保存设置
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主内容区域 -->
+    <div class="container mx-auto px-4 py-8 max-w-5xl relative z-10">
+        <!-- 标题和设置按钮区域 -->
+        <header class="text-center mb-10 relative">
+            <button id="openSettingsBtn" class="absolute right-0 top-0 text-gray-500 hover:text-primary transition-colors p-2 rounded-full hover:bg-gray-100">
+                <i class="fa fa-cog text-xl"></i>
+            </button>
+            <h1 class="text-[clamp(2rem,5vw,3rem)] font-bold text-dark mb-2 tracking-tight">
+                小粽杯分组抽取
+            </h1>
+        </header>
+        
+        <!-- 抽取控制区域 -->
+        <div class="flex justify-center mb-12">
+            <button id="drawBtn" class="bg-primary hover:bg-primary/90 text-white font-bold py-4 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-primary/30 flex items-center shadow-lg hover:shadow-xl">
+                <i class="fa fa-random mr-2"></i> 抽取A组
+            </button>
+        </div>
+        
+        <!-- 抽取动画区域 -->
+        <div id="animationArea" class="hidden flex justify-center items-center h-32 mb-10">
+            <div class="relative w-24 h-24" id="animationCircle">
+                <div class="absolute inset-0 rounded-full bg-primary/20 animate-spin-slow"></div>
+                <div class="absolute inset-4 rounded-full bg-white flex items-center justify-center shadow-md">
+                    <span id="currentGroupAnim" class="text-primary text-2xl font-bold">A</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 所有成员区域 - 标签(tag)形式展示 -->
+        <div class="mb-12 transform transition-all duration-500 hover:shadow-lg">
+            <h2 class="text-xl font-semibold mb-6 text-center flex items-center justify-center">
+                <i class="fa fa-users text-primary mr-2"></i>所有选手
+            </h2>
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <div class="flex flex-wrap gap-3" id="allMembersList">
+                    <!-- 成员标签将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- 分组结果区域 -->
+        <div id="resultArea" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- A组 -->
+            <div class="bg-white rounded-xl overflow-hidden shadow-md border border-gray-100 card-hover" id="cardA">
+                <div class="group-header from-primary/90 to-primary text-white p-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white font-bold mr-3">A</div>
+                            <h3 class="text-xl font-semibold">A组</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-5">
+                    <div class="space-y-3" id="groupA">
+                        <!-- 结果将通过JS动态插入 -->
+                        <div class="h-24 flex items-center justify-center text-gray-400">
+                            <i class="fa fa-user-o mr-2"></i> 等待抽取
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- B组 -->
+            <div class="bg-white rounded-xl overflow-hidden shadow-md border border-gray-100 card-hover opacity-60" id="cardB">
+                <div class="group-header from-secondary/90 to-secondary text-white p-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white font-bold mr-3">B</div>
+                            <h3 class="text-xl font-semibold">B组</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-5">
+                    <div class="space-y-3" id="groupB">
+                        <!-- 结果将通过JS动态插入 -->
+                        <div class="h-24 flex items-center justify-center text-gray-400">
+                            <i class="fa fa-user-o mr-2"></i> 等待抽取
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- C组 -->
+            <div class="bg-white rounded-xl overflow-hidden shadow-md border border-gray-100 card-hover opacity-60" id="cardC">
+                <div class="group-header from-accent/90 to-accent text-white p-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white font-bold mr-3">C</div>
+                            <h3 class="text-xl font-semibold">C组</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-5">
+                    <div class="space-y-3" id="groupC">
+                        <!-- 结果将通过JS动态插入 -->
+                        <div class="h-24 flex items-center justify-center text-gray-400">
+                            <i class="fa fa-user-o mr-2"></i> 等待抽取
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <!-- <footer class="mt-16 text-center text-gray-500 text-sm">
+            <p>© 2023 分组抽取器 | 依次抽取各组人员</p>
+        </footer> -->
+    </div>
+
+    <script>
+        // 成员数据 - 包含ID和姓名
+        let members = [
+            { id: 1, name: "张三" },
+            { id: 2, name: "李四" },
+            { id: 3, name: "王五" },
+            { id: 4, name: "赵六" },
+            { id: 5, name: "钱七" },
+            { id: 6, name: "孙八" },
+            { id: 7, name: "周九" },
+            { id: 8, name: "吴十" },
+            { id: 9, name: "郑十一" }
+        ];
+        
+        // 获取DOM元素
+        const drawBtn = document.getElementById('drawBtn');
+        const animationArea = document.getElementById('animationArea');
+        const animationCircle = document.getElementById('animationCircle');
+        const currentGroupAnim = document.getElementById('currentGroupAnim');
+        const groupA = document.getElementById('groupA');
+        const groupB = document.getElementById('groupB');
+        const groupC = document.getElementById('groupC');
+        const cardA = document.getElementById('cardA');
+        const cardB = document.getElementById('cardB');
+        const cardC = document.getElementById('cardC');
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const nameSettingsForm = document.getElementById('nameSettingsForm');
+        const allMembersList = document.getElementById('allMembersList');
+        
+        // 状态变量
+        let currentStep = 0; // 0:A组, 1:B组, 2:C组, 3:完成
+        let groups = {};     // 存储最终分组结果
+        
+        // 标签颜色映射 (根据ID)
+        const tagColorMap = {
+            1: 'bg-primary/10 text-primary border-primary/20',
+            2: 'bg-primary/10 text-primary border-primary/20',
+            3: 'bg-primary/10 text-primary border-primary/20',
+            4: 'bg-secondary/10 text-secondary border-secondary/20',
+            5: 'bg-secondary/10 text-secondary border-secondary/20',
+            6: 'bg-secondary/10 text-secondary border-secondary/20',
+            7: 'bg-accent/10 text-accent border-accent/20',
+            8: 'bg-accent/10 text-accent border-accent/20',
+            9: 'bg-accent/10 text-accent border-accent/20'
+        };
+        
+        // 原始组别映射
+        const originalGroupMap = {
+            1: 1, 2: 1, 3: 1,
+            4: 2, 5: 2, 6: 2,
+            7: 3, 8: 3, 9: 3
+        };
+        
+        // 颜色组映射
+        const groupColorMap = {
+            'A': 'bg-primary',
+            'B': 'bg-secondary',
+            'C': 'bg-accent'
+        };
+        
+        // 初始化所有成员列表 - 标签形式
+        function initializeMembersList() {
+            allMembersList.innerHTML = '';
+            members.forEach(member => {
+                const tagElement = document.createElement('div');
+                tagElement.className = `tag-item inline-flex items-center px-4 py-2 rounded-full border ${tagColorMap[member.id]} font-medium`;
+                tagElement.innerHTML = `
+                    <span class="w-7 h-7 rounded-full bg-white text-gray-700 flex items-center justify-center shadow-sm mr-2">
+                        ${member.id}
+                    </span>
+                    <span data-id="${member.id}">${member.name}</span>
+                `;
+                allMembersList.appendChild(tagElement);
+            });
+        }
+        
+        // 初始化设置表单
+        function initializeSettingsForm() {
+            members.forEach(member => {
+                const input = document.getElementById(`name${member.id}`);
+                if (input) {
+                    input.value = member.name;
+                }
+            });
+        }
+        
+        // 更新显示的成员姓名
+        function updateMemberDisplays() {
+            // 更新所有成员标签
+            members.forEach(member => {
+                const element = document.querySelector(`[data-id="${member.id}"]`);
+                if (element) {
+                    element.textContent = member.name;
+                }
+            });
+            
+            // 重置分组结果区域
+            resetAll();
+        }
+        
+        // 根据ID获取成员姓名
+        function getMemberName(id) {
+            const member = members.find(m => m.id === id);
+            return member ? member.name : '';
+        }
+        
+        // 初始化分组方案
+        function initializeGroups() {
+            // 随机打乱每个号码组的顺序
+            const shuffled1 = shuffleArray([1, 2, 3]);
+            const shuffled2 = shuffleArray([4, 5, 6]);
+            const shuffled3 = shuffleArray([7, 8, 9]);
+            
+            // 生成三组，确保每组各有一个来自三个原始组的成员
+            groups = {
+                A: [shuffled1[0], shuffled2[0], shuffled3[0]],
+                B: [shuffled1[1], shuffled2[1], shuffled3[1]],
+                C: [shuffled1[2], shuffled2[2], shuffled3[2]]
+            };
+        }
+        
+        // 抽取当前组函数
+        function drawCurrentGroup() {
+            // 首次点击时初始化分组方案
+            if (currentStep === 0) {
+                initializeGroups();
+            }
+            
+            // 确定当前要抽取的组
+            const groupNames = ['A', 'B', 'C'];
+            const currentGroup = groupNames[currentStep];
+            
+            // 清空"等待抽取"提示
+            document.getElementById(`group${currentGroup}`).innerHTML = '';
+            
+            // 更新动画区域
+            animationArea.classList.remove('hidden');
+            currentGroupAnim.textContent = currentGroup;
+            animationCircle.querySelector('div:first-child').className = 
+                `absolute inset-0 rounded-full ${groupColorMap[currentGroup]}/20 animate-spin-slow`;
+            currentGroupAnim.className = `text-${groupColorMap[currentGroup].split('-')[1]} text-2xl font-bold`;
+            
+            // 禁用按钮防止重复点击
+            drawBtn.disabled = true;
+            drawBtn.classList.add('opacity-70', 'cursor-not-allowed');
+            
+            // 高亮当前组卡片
+            [cardA, cardB, cardC].forEach((card, index) => {
+                if (index === currentStep) {
+                    card.classList.remove('opacity-60');
+                    card.classList.add('animate-pulse');
+                    setTimeout(() => {
+                        card.classList.remove('animate-pulse');
+                    }, 1500);
+                }
+            });
+            
+            // 等待动画完成后显示结果
+            setTimeout(() => {
+                // 隐藏动画区域
+                animationArea.classList.add('hidden');
+                
+                // 显示当前组结果
+                addMembersToGroup(currentGroup, groups[currentGroup]);
+                
+                // 更新已使用的成员标签样式
+                groups[currentGroup].forEach(id => {
+                    // 找到对应的标签元素
+                    const tagElement = document.querySelector(`[data-id="${id}"]`).closest('.tag-item');
+                    tagElement.classList.add('selected', 'opacity-60');
+                    tagElement.classList.add(
+                        currentGroup === 'A' ? 'bg-primary/20' : 
+                        currentGroup === 'B' ? 'bg-secondary/20' : 'bg-accent/20'
+                    );
+                });
+                
+                // 更新步骤和按钮文本
+                currentStep++;
+                updateButtonText();
+                
+                // 启用按钮
+                drawBtn.disabled = false;
+                drawBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                
+                // 如果所有组都已抽取完成，准备重置
+                if (currentStep >= 3) {
+                    drawBtn.classList.remove('bg-primary');
+                    drawBtn.classList.add('bg-accent');
+                }
+            }, 1500);
+        }
+        
+        // 向组中添加成员，同时显示编号和姓名
+        function addMembersToGroup(groupName, memberIds) {
+            const groupElement = document.getElementById(`group${groupName}`);
+            
+            // 逐个添加成员，带有延迟以创建动画效果
+            memberIds.forEach((id, index) => {
+                setTimeout(() => {
+                    const memberElement = document.createElement('div');
+                    memberElement.className = `member-item flex items-center justify-between p-3 rounded-lg border ${tagColorMap[id]} draw-animation`;
+                    
+                    // 添加成员信息，包含编号和姓名（分开显示）
+                    memberElement.innerHTML = `
+                        <div class="flex items-center">
+                            <span class="w-8 h-8 rounded-full bg-white text-gray-700 flex items-center justify-center shadow-sm mr-3">
+                                ${id}
+                            </span>
+                            <span>${getMemberName(id)}</span>
+                        </div>
+                        <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${
+                            originalGroupMap[id] === 1 ? 'bg-primary text-white' : 
+                            originalGroupMap[id] === 2 ? 'bg-secondary text-white' : 'bg-accent text-white'
+                        }">
+                            ${originalGroupMap[id]}
+                        </span>
+                    `;
+                    
+                    memberElement.setAttribute('data-id', id);
+                    groupElement.appendChild(memberElement);
+                }, index * 300); // 每个成员间隔300ms出现
+            });
+        }
+        
+        // 更新按钮文本
+        function updateButtonText() {
+            switch(currentStep) {
+                case 0:
+                    drawBtn.innerHTML = '<i class="fa fa-random mr-2"></i> 抽取A组';
+                    break;
+                case 1:
+                    drawBtn.innerHTML = '<i class="fa fa-random mr-2"></i> 抽取B组';
+                    cardB.classList.remove('opacity-60');
+                    break;
+                case 2:
+                    drawBtn.innerHTML = '<i class="fa fa-random mr-2"></i> 抽取C组';
+                    cardC.classList.remove('opacity-60');
+                    break;
+                case 3:
+                    drawBtn.innerHTML = '<i class="fa fa-refresh mr-2"></i> 重新开始';
+                    break;
+            }
+        }
+        
+        // 重置所有内容
+        function resetAll() {
+            // 重置所有组内容为"等待抽取"
+            const groupElements = [groupA, groupB, groupC];
+            groupElements.forEach((el, index) => {
+                el.innerHTML = `
+                    <div class="h-24 flex items-center justify-center text-gray-400">
+                        <i class="fa fa-user-o mr-2"></i> 等待抽取
+                    </div>
+                `;
+            });
+            
+            // 重置成员标签样式
+            document.querySelectorAll('.tag-item').forEach(item => {
+                item.classList.remove('selected', 'opacity-60', 'bg-primary/20', 'bg-secondary/20', 'bg-accent/20');
+            });
+            
+            // 重置卡片样式
+            [cardA, cardB, cardC].forEach((card, index) => {
+                if (index > 0) {
+                    card.classList.add('opacity-60');
+                }
+            });
+            
+            // 重置状态
+            currentStep = 0;
+            groups = {};
+            
+            // 重置按钮样式和文本
+            drawBtn.classList.remove('bg-accent');
+            drawBtn.classList.add('bg-primary');
+            updateButtonText();
+        }
+        
+        // 随机打乱数组顺序的工具函数
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+        
+        // 打开设置面板
+        function openSettings() {
+            settingsPanel.classList.remove('translate-x-full');
+            // 阻止背景滚动
+            document.body.style.overflow = 'hidden';
+        }
+        
+        // 关闭设置面板
+        function closeSettings() {
+            settingsPanel.classList.add('translate-x-full');
+            // 恢复背景滚动
+            document.body.style.overflow = '';
+        }
+        
+        // 保存设置
+        function saveSettings() {
+            // 收集表单数据
+            for (let i = 1; i <= 9; i++) {
+                const input = document.getElementById(`name${i}`);
+                if (input && input.value.trim()) {
+                    const memberIndex = members.findIndex(m => m.id === i);
+                    if (memberIndex !== -1) {
+                        members[memberIndex].name = input.value.trim();
+                    }
+                }
+            }
+            
+            // 更新显示
+            updateMemberDisplays();
+            
+            // 关闭设置面板
+            closeSettings();
+            
+            // 显示保存成功提示
+            alert('设置已保存！');
+        }
+        
+        // 绑定事件监听
+        drawBtn.addEventListener('click', () => {
+            if (currentStep < 3) {
+                drawCurrentGroup();
+            } else {
+                resetAll();
+            }
+        });
+        
+        openSettingsBtn.addEventListener('click', openSettings);
+        closeSettingsBtn.addEventListener('click', closeSettings);
+        saveSettingsBtn.addEventListener('click', saveSettings);
+        
+        // 点击设置面板外部关闭设置
+        settingsPanel.addEventListener('click', (e) => {
+            if (e.target === settingsPanel) {
+                closeSettings();
+            }
+        });
+        
+        // 初始化页面
+        initializeMembersList();
+        initializeSettingsForm();
+    </script>
+</body>
+</html>
+    
